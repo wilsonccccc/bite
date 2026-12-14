@@ -1078,7 +1078,8 @@ def reverts_in_run(cs: list, root: Path | None = None) -> dict:
         m = REVERTS.search(c.get("body") or "")
         if not m:
             continue
-        target = next((x for sha, x in by_sha.items() if sha.startswith(m.group(1))), None)
+        hits = [x for sha, x in by_sha.items() if sha.startswith(m.group(1).lower())]
+        target = hits[0] if len(hits) == 1 else None  # a short sha two commits share names neither
         if not target or target is c or set(c.get("code") or []) != set(target.get("code") or []):
             continue
         # A revert of a revert puts its target's target back, so that code does reach the merge: it stays

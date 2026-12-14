@@ -169,6 +169,8 @@ def allowed(paths, kind, pr_files):
             return path
         if kind in ("test", "notes") and (TEST_FILE.search(path) or TEST_SETUP.search(path) or path not in pr_files):
             return path
+        if kind == "suggest" and (TEST_FILE.search(path) or TEST_SETUP.search(path)):
+            return path  # review text applied with no one looking may not change the tests that judge it
     return None
 
 

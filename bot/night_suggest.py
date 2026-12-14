@@ -89,15 +89,16 @@ def apply(text, sugs):
     one points past the end. Pure, for the tests."""
     nl = "\r\n" if "\r\n" in text else "\n"
     lines = text.split(nl)
+    real = len(lines) - 1 if text.endswith(nl) else len(lines)  # a last newline isn't a line of its own
     taken = set()
     for s in sugs:
         span = set(range(s["start"], s["end"] + 1))
-        if s["start"] < 1 or s["end"] > len(lines) or s["start"] > s["end"] or span & taken:
+        if s["start"] < 1 or s["end"] > real or s["start"] > s["end"] or span & taken:
             return None
         taken |= span
     for s in sorted(sugs, key=lambda s: -s["start"]):
         new = s["text"][:-1] if s["text"].endswith("\n") else s["text"]
-        lines[s["start"] - 1:s["end"]] = new.split("\n") if new else []
+        lines[s["start"] - 1:s["end"]] = new.split("\n") if s["text"] else []  # "\n" is one blank line, "" deletes
     return nl.join(lines)
 
 
@@ -152,8 +153,10 @@ def start(gh, item, owner, never, log, stopped, rec):
         return False
     sugs = suggestions(gh.pages(f"/repos/{repo}/pulls/{pr}/comments"), sha)
     branch = p["head"]["ref"]
-    if not sugs or branch == (p.get("base") or {}).get("ref"):
+    if branch == (p.get("base") or {}).get("ref"):
         return False
+    if not sugs:
+        return None  # CodeRabbit hasn't suggested anything on this commit yet: look again next pass
     rec.update(branch=branch, head=sha)
     for path in sorted({s["path"] for s in sugs}):
         got = gh.get(f"/repos/{repo}/contents/{path}?ref={rec['head']}")
@@ -244,7 +247,8 @@ def run(gh_for, items, st, owner, never, dry_run, log, stopped):
             break
         rec = {"repo": item["repo"], "pr": item["pr"], "branch": None, "head": item["sha"], "files": {}}
         try:
-            start(gh_for(item["repo"]), item, owner, never, log, stopped, rec)
+            if start(gh_for(item["repo"]), item, owner, never, log, stopped, rec) is None:
+                continue  # nothing to apply yet, so not done
         except ERRORS as e:
             log(f"~ night shift: suggestions on {item['repo']}#{item['pr']} stopped this pass: {e}")
             if not rec["files"]:

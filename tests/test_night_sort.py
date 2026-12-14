@@ -379,7 +379,8 @@ def test_a_fix_may_never_touch_tests_expected_outputs_or_ch_files():
     assert nf.allowed(["other.py"], "test", pr_files) == "other.py"  # not in the pull request
     assert nf.allowed(["tests/programs/a.out"], "suggest", pr_files) == "tests/programs/a.out"
     assert nf.allowed([".github/workflows/t.yml"], "lint", pr_files) == ".github/workflows/t.yml"
-    assert nf.allowed(["tests/test_x.py"], "suggest", pr_files) is None  # CodeRabbit's own text, judged by the suite
+    # 12-14 (Proof Gate): review text applied with no one looking could weaken the very tests that judge it
+    assert nf.allowed(["tests/test_x.py"], "suggest", pr_files) == "tests/test_x.py"
 
 
 class Runner:

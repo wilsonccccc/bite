@@ -232,7 +232,7 @@ def coderabbit_notes(reviews, comments, answerers):
     "Nitpick comments (N)" sections count too, as one finding each, and so do its architecture findings (rows with
     no id). Night shift comments don't count as answers."""
     said = [stamp(c.get("created_at")) for c in comments
-            if ((c.get("user") or {}).get("login") or "").lower() in answerers
+            if ((c.get("user") or {}).get("login") or "").lower() in {a.lower() for a in answerers}
             and "<!-- night-shift:" not in (c.get("body") or "")]
     out = []
     for r in reviews:
@@ -725,7 +725,12 @@ def run(cfg, st, now, log, gh_for, fixer, stopped, never, owner, testable=lambda
                         tried = st.setdefault("notes_tried", [])
                         tried += [n["id"] for n in f["notes"] if n["id"] not in tried]
                         del tried[:-500]
-                    if got:
+                    if not got and not stopped():
+                        # nothing tried (no test command on this PC, or that kind of fix is off for this repo):
+                        # a person looks, instead of "fix" sitting there every pass
+                        board[-1].update(bucket="hold", fix=None, needs="claude", why=(
+                            f"the night shift can't try a {v['fix']} fix here ({v['why']})"))
+                    else:
                         lines.append(got["line"])
                         event(st, now, got["kind"], f, got["line"])
                         if got["kind"] == "fix_failed":

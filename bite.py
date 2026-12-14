@@ -996,11 +996,25 @@ def guess_test_command(folder: Path) -> str:
     tests = [*f.glob("test_*.py"), *f.glob("test*/test_*.py"), *f.glob("*/tests/test_*.py"), *f.glob("test*/**/test_*.py")]
     if configured or tests:
         # pytest also runs *_test.py files, which unittest's discovery (test*.py) never finds
-        pytest_named = [*f.glob("*_test.py"), *f.glob("test*/**/*_test.py"), *f.glob("*/tests/*_test.py")]
+        pytest_named = pytest_named_files(f)
         if not configured and not pytest_named and unittest_only(tests, f) and not pytest_installed(py):
             return py + " -m unittest"  # plain unittest tests and no pytest here: Python's own runner runs them
         return py + " -m pytest -q"
     return ""
+
+
+SKIP_DIRS = {".git", ".venv", "venv", "env", "node_modules", "site-packages", "__pycache__", ".tox", "build", "dist"}
+
+
+def pytest_named_files(root: Path) -> list:
+    """Every *_test.py in the project at any depth (pytest finds them there, unittest never does), without walking
+    into virtualenvs, dependencies or build output."""
+    import os as _os
+    found = []
+    for here, dirs, files in _os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".")]
+        found += [Path(here) / n for n in files if n.endswith("_test.py")]
+    return found
 
 
 def unittest_only(tests, root: Path) -> bool:
@@ -1014,11 +1028,11 @@ def unittest_only(tests, root: Path) -> bool:
             text = t.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        if re.search(r"^\s*(import|from)\s+pytest\b", text, re.M):
-            return False
+        if re.search(r"^\s*(from\s+pytest\b|import\s+(?:[\w.]+\s*,\s*)*pytest\b)", text, re.M):
+            return False  # also "import unittest, pytest"
         if re.search(r"^(?:async\s+)?def\s+test", text, re.M):
             return False  # a bare test function: unittest skips it, so its result would go missing
-        if any("TestCase" not in (bases or "") for bases in re.findall(r"^class\s+Test\w*\s*(?:\((.*?)\))?\s*:", text, re.M)):
+        if any(not re.search(r"(^|[\s,.(])TestCase\b", bases or "") for bases in re.findall(r"^class\s+Test\w*\s*(?:\((.*?)\))?\s*:", text, re.M)):
             return False  # a plain pytest-style Test class: unittest skips it too
         if not re.search(r"^\s*(import|from)\s+unittest\b", text, re.M):
             return False  # a bare pytest-style test file: only pytest finds its tests
