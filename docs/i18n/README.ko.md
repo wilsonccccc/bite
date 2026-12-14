@@ -14,6 +14,8 @@
 </picture>
 
 ### 버그가 다시 돌아오면, 당신의 테스트가 알아챌까요?
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-connabyss-bite-ac90abb5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-connabyss-bite-ac90abb5)
+
 
 Bite는 AI 코딩 에이전트가 말하는 "고쳤습니다"가 정말 사실인지 확인합니다.<br>
 프로젝트 복사본에서 수정 사항을 하나씩 빼 보고 테스트를 실행합니다. 무료이고, 키도 필요 없습니다.

@@ -14,6 +14,8 @@
 </picture>
 
 ### バグが戻ってきたら、あなたのテストは気づけますか？
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-connabyss-bite-ac90abb5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-connabyss-bite-ac90abb5)
+
 
 Bite は、AI コーディングエージェントの「直しました」が本当かどうかを確かめます。<br>
 プロジェクトのコピーから修正を一つずつ取り外し、あなたのテストを実行します。無料で、キーも不要です。

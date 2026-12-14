@@ -14,6 +14,8 @@
 </picture>
 
 ### ¿Tus tests lo notarían si el bug volviera?
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-connabyss-bite-ac90abb5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-connabyss-bite-ac90abb5)
+
 
 Bite comprueba si el "arreglado" de un agente de programación con IA es verdad.<br>
 Quita cada arreglo de una copia de tu proyecto y ejecuta tus tests. Gratis, sin clave.

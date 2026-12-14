@@ -14,6 +14,8 @@
 </picture>
 
 ### Seus testes perceberiam se o bug voltasse?
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-connabyss-bite-ac90abb5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-connabyss-bite-ac90abb5)
+
 
 O Bite confere se o "corrigido" de um agente de programação com IA é mesmo verdade.<br>
 Ele tira cada correção de uma cópia do seu projeto e roda os seus testes. De graça, sem chave.

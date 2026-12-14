@@ -14,6 +14,8 @@
 </picture>
 
 ### 如果 bug 又回来了，你的测试能发现吗？
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-connabyss-bite-ac90abb5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-connabyss-bite-ac90abb5)
+
 
 Bite 检查 AI 编程助手说的“已修复”是不是真的。<br>
 它在你项目的一份副本里把每个修复撤掉，然后运行你的测试。免费，不需要 key。

@@ -8,6 +8,8 @@
 </picture>
 
 ### Would your tests catch it if the bug came back?
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-connabyss-bite-ac90abb5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-connabyss-bite-ac90abb5)
+
 
 Bite checks whether an AI coding agent's "fixed" is actually true.<br>
 It takes each fix back out of a copy of your project and runs your tests. Free, no key.

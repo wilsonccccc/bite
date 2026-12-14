@@ -14,6 +14,8 @@
 </picture>
 
 ### Nếu bug quay lại, test của bạn có phát hiện ra không?
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-connabyss-bite-ac90abb5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-connabyss-bite-ac90abb5)
+
 
 Bite kiểm tra xem lời "đã sửa" của một AI viết code có thật sự đúng không.<br>
 Nó gỡ từng bản sửa ra khỏi một bản sao dự án của bạn rồi chạy test của bạn. Miễn phí, không cần key.

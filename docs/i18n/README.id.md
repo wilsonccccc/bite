@@ -5,6 +5,8 @@
 > Ini adalah terjemahan README yang pendek. Jika sesuatu terdengar salah, buka issue atau pull request. Versi Inggris adalah lengkap dan terbaru.
 
 ### Apakah uji cek Anda akan menangkap bug jika muncul lagi?
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-connabyss-bite-ac90abb5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-connabyss-bite-ac90abb5)
+
 
 Bite memeriksa apakah "perbaikan" agent AI pemprograman benar-benar benar benar. Ia mengambil setiap perbaikan kembali dari salinan proyek Anda dan menjalankan uji cek Anda. Gratis, tanpa kunci.
 
