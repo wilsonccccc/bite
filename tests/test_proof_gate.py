@@ -462,3 +462,18 @@ def test_the_free_models_that_answer_real_diffs_go_first(monkeypatch):
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_a_refused_call_keeps_what_the_provider_said(monkeypatch):
+    import io
+
+    def fake_http(method, url, token=None, body=None, accept=None, timeout=0):
+        raise pg.urllib.error.HTTPError(url, 400, "bad", {}, io.BytesIO(b"provider detail"))
+    monkeypatch.setattr(pg, "http", fake_http)
+    try:
+        pg.ask("s", "u", env={"OPENROUTER_API_KEY": "k"}, _cache={"OpenRouter": ["a/b:free"]})
+    except pg.NoModel as e:
+        said = str(e)
+    else:
+        raise AssertionError("expected NoModel")
+    assert "HTTP 400" in said and "provider detail" in said
