@@ -155,7 +155,8 @@ QUIET_TITLES = {"Night shift report (kit trial)"}
 # robot issues that are games for people to play, not asks (12-12: Fresh Catch's daily challenge showed as
 # "nobody has picked it up" 4 minutes after it opened)
 # 12-14: This Repo Dies keeps its opt-in Deathwatch issue open on purpose; nobody is waiting on it
-QUIET_LABELS = {"fresh-catch", "deathwatch"}
+# 12-14: a Siege attack issue is answered and closed by the Siege judge within a minute
+QUIET_LABELS = {"fresh-catch", "deathwatch", "siege"}
 
 
 def quiet_label(item):
@@ -762,12 +763,23 @@ class Desk(cd.GitHub):
                                                       & STARTER_LABELS):
                 # a robot's open starter issue (say bite issue 418, a README translation) is an offer to newcomers,
                 # not a to-do: it waits for a stranger on purpose (CH 12-12, "what about these")
+                if not self.still_open(item):
+                    continue
                 at = parse(item["created_at"])
                 out[key] = ((f"{repo} issue {item['number']}", key,
                              f"A robot opened \"{(item.get('title') or '')[:70]}\" "
                              f"{age(minutes(now, at))} ago and nobody has picked it up. Owner: check-in (fix what "
                              "it reports, or close it saying why)"), at)
         return out, new_cache
+
+    def still_open(self, item):
+        """Search results lag a few minutes behind (12-14: PF issue 226 rang as waiting after its judge had closed it),
+        so a robot's issue is read again before it rings. Can't read it: keep the search's answer."""
+        path = (item.get("url") or "").split("api.github.com", 1)[-1]
+        if not path.startswith("/repos/"):
+            return True
+        live = self.safely(item.get("html_url") or path, lambda: self.call("GET", path), None)
+        return not live or live.get("state") == "open"
 
     def discussions_waiting(self, repos, now):
         out = {}

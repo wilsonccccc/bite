@@ -295,6 +295,40 @@ def test_a_new_robot_issue_waits_for_a_look_and_rings_like_a_person():
     assert Fake(None).waiting(NOW, {})[0] == {}  # the board itself never rings
 
 
+def test_a_robot_issue_already_closed_never_rings_even_when_search_still_says_open():
+    # 12-14: PF issue 226 (a Siege attack) rang as waiting after its judge had closed it; search lags behind
+    issue = {"html_url": "https://github.com/connabyss/past-forever/issues/226", "number": 226, "state": "open",
+             "url": "https://api.github.com/repos/connabyss/past-forever/issues/226",
+             "title": "A robot's note", "user": {"login": "night-clerk-bite[bot]"},
+             "repository_url": "https://api.github.com/repos/connabyss/past-forever",
+             "created_at": "2026-12-11T05:44:00Z", "updated_at": "2026-12-11T05:44:00Z", "comments": 0}
+
+    class Fake(fd.Desk):
+        live = {"state": "closed"}
+        asked = []
+
+        def search(self, q):
+            return [issue] if "is:issue" in q else []
+
+        def posts_for(self, item):
+            return "connabyss/past-forever", [("night-clerk-bite[bot]", fd.parse(item["created_at"]), "x")]
+
+        def call(self, method, path, body=None):
+            self.asked.append((method, path))
+            if isinstance(self.live, Exception):
+                raise self.live
+            return self.live
+
+    assert Fake(None).waiting(NOW, {})[0] == {}
+    assert Fake.asked == [("GET", "/repos/connabyss/past-forever/issues/226")]
+    Fake.live = {"state": "open"}
+    assert issue["html_url"] in Fake(None).waiting(NOW, {})[0]
+    Fake.live = OSError("offline")  # can't read it: the search's answer stands
+    assert issue["html_url"] in Fake(None).waiting(NOW, {})[0]
+    # and a Siege attack is a game, like Fresh Catch and Deathwatch
+    assert not fd.robot_opened(dict(issue, labels=[{"name": "siege"}]), NOW)
+
+
 def test_a_new_board_is_opened_even_when_github_answers_without_a_link():
     class Bare(FakeDesk):
         def call(self, method, path, body=None):
